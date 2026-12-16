@@ -1,0 +1,143 @@
+**** Python Core, Memory & Internals ****
+
+Q: How does Python manage memory for variables and objects?
+A: Python allocates objects in a private heap managed by Python's memory manager. Small objects and fixed-size blocks are handled by an internal allocator (pymalloc), while reference counting and a generational cyclic garbage collector reclaim unused memory.
+
+Q: What is reference counting versus cyclic garbage collection in Python?
+A: Every Python object tracks how many references point to it; when the reference count drops to zero, memory is freed immediately. Because reference cycles (two objects referencing each other) never reach zero on their own, Python's generational garbage collector periodically detects and cleans unreachable reference cycles.
+
+Q: What is a memory leak in Python, and how can it happen?
+A: A memory leak occurs when memory remains allocated even though it is no longer needed. Common causes include lingering references in long-lived lists, caches, or global variables, unclosed file or network handles, and reference cycles involving objects with custom __del__ finalizers.
+
+Q: What is the Global Interpreter Lock (GIL), and how does it affect concurrency?
+A: The GIL is a mutex in CPython that allows only one thread to execute Python bytecode at a time per process. It protects internal object memory structures and keeps single-threaded execution fast, but prevents true parallel CPU execution across threads. CPU-bound workloads use multiprocessing or C extensions, while I/O-bound workloads benefit from threading or asyncio.
+
+Q: What is the difference between deep copy and shallow copy in Python?
+A: A shallow copy (copy.copy) creates a new outer container object but inserts references to the original nested objects, so mutating a nested mutable item affects both copies. A deep copy (copy.deepcopy) recursively duplicates the outer object and all nested objects so changes remain completely independent.
+
+Q: What are the differences between lists, tuples, dictionaries, and sets?
+A: Lists are ordered, mutable sequences. Tuples are ordered, immutable sequences suitable for fixed records and dictionary keys when elements are hashable. Dictionaries store key-value pairs with average O(1) lookup via hash tables, and sets store unique hashable elements for fast membership testing and set operations.
+
+Q: How do generators and iterators improve memory efficiency in data pipelines?
+A: Iterators implement __iter__ and __next__ to yield elements one at a time. Generators use the yield keyword to suspend and resume state lazily, streaming records without loading an entire file or dataset into RAM at once.
+
+Q: What are decorators and context managers in Python?
+A: A decorator is a callable that wraps another function or class to extend behavior (such as logging, caching, or timing) without modifying its source code. A context manager implements __enter__ and __exit__ (or uses @contextmanager) to guarantee deterministic setup and cleanup of resources like files, locks, or database sessions.
+
+Q: What is the difference between *args and **kwargs?
+A: *args collects extra positional arguments into a tuple inside a function, while **kwargs collects extra keyword arguments into a dictionary. They allow functions and wrappers to accept flexible signatures cleanly.
+
+Q: How does Python's asyncio work compared to multithreading and multiprocessing?
+A: asyncio uses a single-threaded event loop with cooperative multitasking (async/await), switching tasks while waiting on network or disk I/O with minimal memory overhead. Multithreading uses OS threads sharing memory (useful for blocking I/O), whereas multiprocessing spawns separate Python processes with separate GILs for true CPU parallelism.
+
+**** Data Handling & Numerical Computing (NumPy & Pandas) ****
+
+Q: Why are NumPy arrays faster and more memory-efficient than Python lists?
+A: NumPy arrays store homogeneous data types in contiguous blocks of memory, enabling vectorized C-level operations and SIMD instructions without Python object overhead or per-element type checking.
+
+Q: What is broadcasting in NumPy?
+A: Broadcasting allows NumPy to perform element-wise arithmetic on arrays of different shapes by virtually stretching dimensions of size 1 without copying data in memory, provided trailing dimensions are equal or one of them is 1.
+
+Q: What is the difference between loc and iloc in Pandas?
+A: loc selects rows and columns by explicit index labels and column names (inclusive of the end label in slices), whereas iloc selects rows and columns strictly by zero-based integer position (exclusive of the end index in slices).
+
+Q: How should missing values be handled in tabular ML datasets?
+A: Missingness should first be inspected to see if it is random or informative. Numerical features are commonly imputed with median or mean (or model-based imputation) and categorical features with mode or an explicit "Missing" category, optionally adding a binary missing-indicator column—always fitting imputation statistics strictly on training data.
+
+Q: Why is vectorization preferred over iterrows() in Pandas?
+A: iterrows() converts each row into a Series in a Python loop, creating heavy per-row overhead. Vectorized column operations, NumPy ufuncs, or well-structured group aggregations execute in compiled C loops and run orders of magnitude faster.
+
+**** Machine Learning Fundamentals ****
+
+Q: What is the bias-variance trade-off?
+A: Bias is error from overly simplistic model assumptions (leading to underfitting), while variance is sensitivity to fluctuations in the training set (leading to overfitting). Increasing model complexity typically lowers bias but raises variance; good generalization balances both.
+
+Q: How do you detect and prevent overfitting?
+A: Overfitting appears as low training error paired with significantly higher validation or test error. It is reduced using more or cleaner training data, feature selection, regularization (L1/L2), dropout, early stopping, pruning/depth limits in trees, and cross-validation.
+
+Q: What is the difference between L1 (Lasso) and L2 (Ridge) regularization?
+A: L1 regularization adds the sum of absolute weights to the loss function, encouraging sparsity and driving irrelevant feature weights to exact zero. L2 regularization adds the sum of squared weights, shrinking coefficients smoothly toward zero and handling collinear features stably.
+
+Q: Why is a train-validation-test split or k-fold cross-validation essential?
+A: Training metrics measure memorization rather than generalization. The validation split (or k-fold cross-validation) guides hyperparameter tuning and model selection, while a completely untouched test set estimates real-world performance on unseen data.
+
+Q: What is data leakage, and how do you prevent it?
+A: Data leakage occurs when information from validation/test sets or future target outcomes enters training features or preprocessing. Fitting scalers, encoders, imputers, and feature selectors strictly inside training folds (for example using scikit-learn Pipelines) prevents preprocessing leakage.
+
+Q: How do precision, recall, F1-score, ROC-AUC, and PR-AUC compare?
+A: Precision (TP / (TP + FP)) measures exactness of positive predictions; recall (TP / (TP + FN)) measures coverage of actual positives; F1-score is their harmonic mean. ROC-AUC evaluates ranking across thresholds, whereas Precision-Recall AUC (PR-AUC) is much more informative when positive classes are rare.
+
+Q: How do you handle class imbalance in classification problems?
+A: Approaches include choosing threshold-aware metrics (PR-AUC, F1, recall at fixed precision), adjusting class weights in the loss function, tuning the decision threshold, stratified splitting, and carefully applying resampling (undersampling or SMOTE) strictly inside training folds.
+
+Q: When is feature scaling required, and when is it unnecessary?
+A: Distance- and gradient-based algorithms (KNN, SVM, logistic regression, neural networks, PCA) require standardized or normalized features so large-magnitude columns do not dominate. Tree-based models (decision trees, random forests, XGBoost, LightGBM) split on single-feature thresholds and are invariant to monotonic scaling.
+
+Q: How do Random Forests differ from Gradient Boosted Trees (XGBoost/LightGBM)?
+A: Random Forests train independent deep trees in parallel on bootstrap samples and random feature subsets (bagging), mainly reducing variance. Gradient Boosting builds shallow trees sequentially where each tree fits the residual errors/gradients of the previous ensemble, reducing both bias and variance.
+
+**** Deep Learning & Neural Networks ****
+
+Q: What is backpropagation and gradient descent?
+A: Backpropagation applies the chain rule of calculus backward from the loss function to compute gradients with respect to every network weight. Gradient descent (and adaptive optimizers like AdamW) updates weights in the opposite direction of those gradients to minimize loss.
+
+Q: What are vanishing and exploding gradients, and how are they mitigated?
+A: Vanishing gradients occur when repeated chain-rule multiplications shrink gradients near zero in early layers, stalling learning; exploding gradients occur when gradients grow uncontrollably large. Mitigations include ReLU/GELU activations, proper weight initialization (Xavier/He), residual skip connections, LayerNorm/BatchNorm, and gradient clipping.
+
+Q: What is the difference between Batch Normalization and Layer Normalization?
+A: Batch Normalization normalizes activations across the batch dimension for each feature, depending on batch size and running statistics. Layer Normalization normalizes across all features within a single sample independently of batch size, making it standard in Transformers and sequence models.
+
+Q: How does Dropout prevent overfitting during neural network training?
+A: Dropout randomly zeroes out a fraction of hidden activations during each training step, preventing neurons from co-adapting and acting like an implicit ensemble of sub-networks. At inference time, dropout is disabled and activations are scaled appropriately.
+
+**** Transformers, LLMs & Optimization ****
+
+Q: How does self-attention work in a Transformer?
+A: Self-attention projects input tokens into Query (Q), Key (K), and Value (V) vectors, computes scaled dot-product similarity scores (Q K^T / sqrt(d_k)), applies softmax to obtain attention weights, and takes a weighted sum of V so each token can attend to relevant context across the sequence.
+
+Q: Why is positional encoding needed in Transformers?
+A: Because self-attention processes all tokens in parallel without recurrence, it has no built-in sense of token order. Positional encodings or rotary position embeddings (RoPE) inject sequence order information into token representations.
+
+Q: What is tokenization, and why do subword tokenizers (BPE, WordPiece) dominate LLMs?
+A: Tokenization splits raw text into discrete units mapped to integer IDs. Subword algorithms like Byte Pair Encoding (BPE) balance vocabulary size and sequence length by keeping frequent words intact while breaking rare or unseen words into smaller subword pieces without out-of-vocabulary failures.
+
+Q: What is the difference between pre-training, supervised fine-tuning (SFT), and parameter-efficient fine-tuning (LoRA)?
+A: Pre-training trains a base model on massive raw text via next-token prediction. Supervised fine-tuning (SFT) adapts weights on curated instruction/task pairs. LoRA freezes original weights and trains small low-rank adapter matrices, dramatically reducing GPU memory and storage requirements.
+
+Q: What is knowledge distillation in language models?
+A: Knowledge distillation transfers capabilities from a larger, higher-capacity teacher model to a smaller, faster student model by training the student on teacher soft probability distributions (logits) and/or teacher-generated outputs, significantly reducing parameter count, RAM usage, and inference latency.
+
+Q: What is quantization (INT8, INT4), and how does it help local inference?
+A: Quantization represents model weights and/or activations in lower-precision formats (such as 8-bit or 4-bit integers instead of FP16/FP32). It cuts memory footprint and memory-bandwidth bottlenecks, enabling faster local CPU/GPU inference with minimal accuracy loss when calibrated properly.
+
+Q: How do temperature, top-k, and top-p (nucleus) sampling control LLM outputs?
+A: Temperature scales logits before softmax—low values (0.0–0.2) make outputs deterministic and focused, while higher values increase randomness. Top-k restricts sampling to the k most probable tokens, whereas top-p selects the smallest set of tokens whose cumulative probability exceeds p.
+
+Q: What is KV caching during autoregressive LLM inference?
+A: During token-by-token generation, Key and Value tensors for previously generated tokens remain unchanged. KV caching stores them in memory so each new token only computes its own Q, K, and V rather than recomputing the entire prefix, speeding up generation at the cost of extra memory.
+
+**** Retrieval-Augmented Generation (RAG) & Vector Search ****
+
+Q: What is Retrieval-Augmented Generation (RAG), and when should you use it instead of fine-tuning?
+A: RAG retrieves relevant external documents at query time and injects them into the LLM prompt to ground responses. RAG is preferred when knowledge changes frequently, requires source traceability, or must stay strictly bounded to private documents; fine-tuning is better for teaching specific output styles, formats, or domain reasoning patterns.
+
+Q: Walk through the end-to-end architecture of a basic RAG pipeline.
+A: Offline/ingestion loads documents, splits them into overlapping chunks, converts chunks into dense vector embeddings, and indexes them in a vector store. At query time, the user's question is embedded with the same model, top-k similar chunks are retrieved via similarity search, and a grounded prompt combines the retrieved context and question for the LLM to answer.
+
+Q: How do chunk size and chunk overlap affect retrieval quality?
+A: Smaller chunks yield sharper semantic matching on specific facts but can lack surrounding context; larger chunks retain more context but risk diluting embeddings and crowding the LLM context window. Chunk overlap preserves continuity across split boundaries so key sentences are not cut in half.
+
+Q: Why must the exact same embedding model be used for document indexing and query embedding?
+A: Different embedding models map text into incompatible vector spaces with different dimensions and geometric orientations. Querying an index with a different model produces meaningless similarity scores and broken retrieval.
+
+Q: What is the difference between cosine similarity, dot product, and Euclidean (L2) distance in vector search?
+A: Cosine similarity measures the angle between two vectors regardless of magnitude; dot product combines angle and vector length (identical to cosine similarity when vectors are L2-normalized); Euclidean distance measures straight-line distance between vector endpoints.
+
+Q: What is hybrid search and reranking in advanced RAG systems?
+A: Hybrid search combines dense semantic vector retrieval with sparse lexical keyword matching (such as BM25) so exact terms, acronyms, or codes are not missed. A cross-encoder reranker then scores the top retrieved candidates jointly with the query to reorder the most relevant chunks before generation.
+
+Q: How do prompt guardrails reduce hallucination in RAG pipelines?
+A: Explicit grounding rules—instructing the model to rely solely on the retrieved context and respond with "I don't know" when evidence is absent—reduce unsupported extrapolation, especially when paired with low temperature and clean, relevant context chunks.
+
+Q: What are common failure modes in a RAG system, and how do you debug them?
+A: Common failures include poor chunking that splits answers, missing relevant chunks (retrieval recall failure), noisy irrelevant chunks distracting the LLM, and the generator ignoring context constraints. Debugging separates retrieval evaluation (checking if the right chunk was retrieved) from generation evaluation (checking if the LLM answered faithfully from retrieved chunks).
