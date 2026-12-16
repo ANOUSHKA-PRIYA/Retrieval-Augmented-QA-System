@@ -19,9 +19,11 @@ Retrieval-Augmented-QA-System/
 ├── .gitignore
 ├── rag_pipeline.py
 └── requirements.txt
+```
 
 ## Run Locally
-```bash
+```
 pip install -r requirements.txt
 ollama pull gemma3:1b
 python rag_pipeline.py
+```
