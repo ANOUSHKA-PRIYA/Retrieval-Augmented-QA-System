@@ -9,7 +9,7 @@ from langchain.prompts import PromptTemplate
 
 def setup_rag_pipeline():
     # Load the source document
-    source_path = "data/Python QA.txt"
+    source_path = "data/Python_AI_ML_Notes.txt"
     loader = TextLoader(source_path, encoding="utf-8")
     raw_docs = loader.load()
 
