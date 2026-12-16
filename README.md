@@ -15,7 +15,7 @@ Python · LangChain · Chroma · Hugging Face (`all-MiniLM-L6-v2`) · Ollama (`g
 ```text
 Retrieval-Augmented-QA-System/
 ├── Data/
-│   └── Python QA.txt
+│   └── Python_AI_ML_Notes.txt
 ├── .gitignore
 ├── rag_pipeline.py
 └── requirements.txt
