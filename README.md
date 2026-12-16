@@ -1,6 +1,6 @@
 # Retrieval-Augmented QA System
 
-A lightweight local RAG pipeline that answers Python technical questions strictly from a custom knowledge base (`Data/Python QA.txt`) without relying on external paid APIs.
+A lightweight local RAG pipeline that answers Python technical questions strictly from a custom knowledge base without relying on external paid APIs.
 
 ## What It Does
 - Loads and chunks Python Q&A notes (`CharacterTextSplitter`, 1000-character chunks with 100-character overlap)
