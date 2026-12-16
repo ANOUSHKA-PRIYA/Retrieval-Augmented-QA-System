@@ -11,6 +11,15 @@ A lightweight local RAG pipeline that answers Python technical questions strictl
 ## Tech Stack
 Python · LangChain · Chroma · Hugging Face (`all-MiniLM-L6-v2`) · Ollama (`gemma3:1b`)
 
+## Repository Structure
+```text
+Retrieval-Augmented-QA-System/
+├── Data/
+│   └── Python QA.txt
+├── .gitignore
+├── rag_pipeline.py
+└── requirements.txt
+
 ## Run Locally
 ```bash
 pip install -r requirements.txt
